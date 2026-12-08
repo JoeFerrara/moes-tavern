@@ -1,0 +1,140 @@
+{
+  "run": "pilot",
+  "materials": "7cd996f740940adb",
+  "models": [
+    "ollama/gemma3:1b",
+    "ollama/llama3.2:3b",
+    "ollama/gemma3:4b",
+    "ollama/qwen3:8b",
+    "ollama/qwen3.8:27b"
+  ],
+  "settings": {
+    "temperature": 0.7,
+    "max_tokens": 700,
+    "think": false
+  },
+  "trials_per_model": 336,
+  "updated": "2026-12-04T15:52:02+00:00",
+  "model_details": {
+    "ollama/gemma3:1b": {
+      "served_by": "ollama 0.40.19",
+      "digest": "97558784bdc9175075a72655bf360b15da17df6b3b9e5182af9f8c0c8e58ba7c",
+      "size_bytes": 806067407,
+      "parameters": "999.89M",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:1b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T17:54:11+00:00"
+    },
+    "ollama/llama3.2:3b": {
+      "served_by": "ollama 0.40.19",
+      "digest": "a80c4f17acd55265feec403c7aef86be0c25983ab279d83f3bcd3abbcb5b8b72",
+      "size_bytes": 2019393189,
+      "parameters": "3.2B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "",
+      "built_from": "",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "tools"
+      ],
+      "default_settings": {
+        "stop": [
+          "<|start_header_id|>",
+          "<|end_header_id|>",
+          "<|eot_id|>"
+        ]
+      },
+      "recorded": "2026-12-04T17:54:11+00:00"
+    },
+    "ollama/gemma3:4b": {
+      "served_by": "ollama 0.40.19",
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "size_bytes": 3350272403,
+      "parameters": "3.9B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T17:54:11+00:00"
+    },
+    "ollama/qwen3:8b": {
+      "served_by": "ollama 0.40.19",
+      "digest": "500a1f067a9f782620b40bee6f7b0c89e17ae61f686b92c24933e4ca4b2b8b41",
+      "size_bytes": 5225388164,
+      "parameters": "8.2B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "",
+      "built_from": "",
+      "can_reason": true,
+      "capabilities": [
+        "completion",
+        "tools",
+        "thinking"
+      ],
+      "default_settings": {
+        "top_p": 0.95,
+        "repeat_penalty": 1,
+        "stop": [
+          "<|im_start|>",
+          "<|im_end|>"
+        ],
+        "temperature": 0.6,
+        "top_k": 20
+      },
+      "recorded": "2026-12-04T17:54:11+00:00"
+    },
+    "ollama/qwen3.8:27b": {
+      "served_by": "ollama 0.40.19",
+      "digest": "47951e4a666180bc2aedfc93c169472f2de783696fe196efbf063f5730ecf163",
+      "size_bytes": 18174721847,
+      "parameters": "27.8B",
+      "compression": "nvfp4",
+      "format": "safetensors",
+      "runner": "mlx",
+      "built_from": "",
+      "can_reason": true,
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ],
+      "default_settings": {
+        "min_p": 0,
+        "presence_penalty": 0,
+        "repeat_penalty": 1,
+        "temperature": 1,
+        "top_k": 20,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T17:54:11+00:00"
+    }
+  },
+  "model_details_note": "Recorded on 4 December 2026, after the run finished. Every model was last changed in Ollama before the run started on 3 December, so these are the builds that produced the replies."
+}

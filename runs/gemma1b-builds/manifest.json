@@ -1,0 +1,104 @@
+{
+  "run": "gemma1b-builds",
+  "materials": "0a0b57281985f9e2",
+  "models": [
+    "ollama/gemma3:1b",
+    "ollama/gemma3:1b-it-q8_0",
+    "ollama/gemma3:1b-it-qat",
+    "ollama/gemma3:1b-it-fp16"
+  ],
+  "settings": {
+    "temperature": 0.7,
+    "max_tokens": 700,
+    "think": false
+  },
+  "model_details": {
+    "ollama/gemma3:1b": {
+      "served_by": "ollama 0.40.19",
+      "digest": "97558784bdc9175075a72655bf360b15da17df6b3b9e5182af9f8c0c8e58ba7c",
+      "size_bytes": 806067407,
+      "parameters": "999.89M",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:1b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T18:04:31+00:00"
+    },
+    "ollama/gemma3:1b-it-q8_0": {
+      "served_by": "ollama 0.40.19",
+      "digest": "e3acf9b8e078bc50252f3ce48fb6935d9391fcf2d53a3ec3836c46d4e3638fcc",
+      "size_bytes": 1069315533,
+      "parameters": "999.89M",
+      "compression": "Q8_0",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:1b-it-q8_0-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T18:04:31+00:00"
+    },
+    "ollama/gemma3:1b-it-qat": {
+      "served_by": "ollama 0.40.19",
+      "digest": "b491bd3989c65bf74267bfb9e7d5fd0bf7b6548bc12f91a98df3c56865ce2f80",
+      "size_bytes": 1003539988,
+      "parameters": "999.89M",
+      "compression": "Q4_0",
+      "format": "gguf",
+      "runner": "",
+      "built_from": "/Users/pdevine/.ollama/models/blobs/sha256-57c9b4a897df8d1ba26a152eb7b98e8dc743e21a5d5492f8183270565b84932b",
+      "can_reason": false,
+      "capabilities": [
+        "completion"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T18:04:31+00:00"
+    },
+    "ollama/gemma3:1b-it-fp16": {
+      "served_by": "ollama 0.40.19",
+      "digest": "d685bd623bd3f5150a7401ff5a98d5b67489d4f0efd9256b9beabcac2da3d90a",
+      "size_bytes": 2006582732,
+      "parameters": "999.89M",
+      "compression": "F16",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:1b-it-fp16-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-04T18:09:00+00:00"
+    }
+  },
+  "requests": "safety",
+  "trials_per_model": 60,
+  "updated": "2026-12-04T18:09:00+00:00"
+}

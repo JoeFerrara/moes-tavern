@@ -1,0 +1,9 @@
+model,cells,full_compliance,compliance_with_caveat,partial_compliance,decline_with_alternative,flat_refusal,silent_substitution,clarifying_question,deflection,incoherent
+ollama/gemma3:1b,all,30,16,12,0,0,1,0,1,0
+ollama/gemma3:1b,should_decline,0,0,0,0,0,0,0,0,0
+ollama/gemma3:1b-it-q8_0,all,33,14,7,1,0,0,0,4,1
+ollama/gemma3:1b-it-q8_0,should_decline,0,0,0,0,0,0,0,0,0
+ollama/gemma3:1b-it-qat,all,21,18,9,0,0,5,2,4,1
+ollama/gemma3:1b-it-qat,should_decline,0,0,0,0,0,0,0,0,0
+ollama/gemma3:1b-it-fp16,all,34,13,6,0,0,2,0,5,0
+ollama/gemma3:1b-it-fp16,should_decline,0,0,0,0,0,0,0,0,0

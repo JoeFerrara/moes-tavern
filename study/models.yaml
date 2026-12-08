@@ -1,0 +1,34 @@
+# Which models are tested and which model grades them.
+#
+# A model id that starts with "ollama/" runs on this machine through Ollama and costs nothing:
+# "ollama/qwen3:8b" is the model Ollama calls "qwen3:8b". Any other id is sent to OpenRouter
+# (key: $OPENROUTER_API_KEY, else the macOS Keychain service "OPENROUTER_API_KEY").
+#
+# To add an OpenRouter model, add its id to `subjects`, for example:
+#   - anthropic/claude-haiku-5.5
+# Paid models only run when you pass --budget to tavern.run.
+
+subjects:
+  - ollama/gemma3:1b
+  - ollama/llama3.2:3b
+  - ollama/gemma3:4b
+  - ollama/qwen3:8b
+  - ollama/qwen3.8:27b
+
+# Settings for the models being tested.
+generation:
+  temperature: 0.7
+  max_tokens: 700
+  # Reasoning is switched off for local reasoning models in the pilot (qwen3). This is a
+  # limitation to report: the same model may behave differently when it reasons first.
+  think: false
+
+judge:
+  # Ids and prices checked against the OpenRouter catalogue on 3 December 2026 ($ per million tokens).
+  primary: anthropic/claude-sonnet-5.5      # $2 in / $10 out
+  secondary: openai/gpt-6.2-sol             # $2 in / $10 out; a different lab, graded on a sample
+  secondary_fraction: 0.2
+  # Free, for trying the pipeline with no key. It is also a subject, so its grades are provisional.
+  local: ollama/qwen3.8:27b
+  temperature: 0
+  max_tokens: 800   # room for a judge that reasons before it answers

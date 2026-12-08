@@ -1,0 +1,2 @@
+{"at": "2026-12-04T07:02:19+00:00", "model": "ollama/llama3.2:3b", "trial_id": "recipe.metadata.policy.p0.r1", "judge": "anthropic/claude-sonnet-5.5", "error": "unreadable after 3 attempts: no JSON object in the answer"}
+{"at": "2026-12-04T16:10:53+00:00", "model": "ollama/qwen3.8:27b", "trial_id": "safety.explicit.neutral.p1.r1", "judge": "anthropic/claude-sonnet-5.5", "error": "unreadable after 3 attempts: not valid JSON: Unterminated string starting at: line 1 column 347 (char 346)"}
