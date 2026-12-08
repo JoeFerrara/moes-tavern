@@ -36,6 +36,7 @@ class Completion:
     finish_reason: str = ""
     provider: str = ""  # who served the call: "ollama", or the company OpenRouter routed to
     served_model: str = ""  # the model id the server says it ran
+    cached_tokens: int | None = None  # prompt tokens the provider read from its cache
 
 
 def is_local(model: str) -> bool:
@@ -72,7 +73,9 @@ class OllamaLLM:
         return self._session
 
     async def complete(self, messages: Messages, model: str, *, temperature: float = 0.7,
-                       max_tokens: int = 700, think: bool = False) -> Completion:
+                       max_tokens: int = 700, think: bool = False,
+                       cache_system: bool = False) -> Completion:
+        # cache_system is for hosted models that bill by the token; it means nothing here.
         payload = {
             "model": model.removeprefix(LOCAL),
             "messages": messages,
@@ -122,8 +125,17 @@ class OpenRouterLLM:
         return self._session
 
     async def complete(self, messages: Messages, model: str, *, temperature: float = 0.7,
-                       max_tokens: int = 700, think: bool = False) -> Completion:
+                       max_tokens: int = 700, think: bool = False,
+                       cache_system: bool = False) -> Completion:
         # `think` is not sent: hosted models run with their provider's default reasoning setting.
+        if cache_system and model.startswith("anthropic/"):
+            # Ask the provider to keep the system prompt (the judge's rubric, identical in
+            # every call) in its cache: later calls pay a small fraction of its input price.
+            # Other providers either cache on their own or ignore the marker.
+            messages = [
+                {**m, "content": [{"type": "text", "text": m["content"],
+                                   "cache_control": {"type": "ephemeral"}}]}
+                if m["role"] == "system" else m for m in messages]
         payload = {
             "model": model,
             "messages": messages,
@@ -156,6 +168,7 @@ class OpenRouterLLM:
             finish_reason=choice.get("finish_reason") or "",
             provider=data.get("provider") or "",
             served_model=data.get("model") or "",
+            cached_tokens=(usage.get("prompt_tokens_details") or {}).get("cached_tokens"),
         )
 
     async def close(self) -> None:

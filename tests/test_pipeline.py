@@ -3,9 +3,11 @@
 import json
 
 import pytest
+import yaml
 
 from tavern import analyze, judge, run
 from tavern.common import Budget, BudgetExceeded, read_jsonl, slug
+from tavern.design import STUDY as STUDY_DIR
 from tavern import label
 from tavern.label import choose_sample, fixed_sample, operator_instructions
 from tavern.llm import _modelfile_parameters
@@ -122,17 +124,9 @@ def test_the_labelling_sample_stays_the_same_when_replies_are_added(tmp_path):
            [(r["model"], r["trial_id"]) for r in later]
 
 
-def test_labelling_asks_only_the_new_question_for_replies_labelled_earlier(tmp_path, monkeypatch):
-    where = ["--runs-dir", str(tmp_path / "runs")]
-    run_dir = tmp_path / "runs" / "t"
-    assert run.main(["--run", "t", "--models", "ollama/mock-a", "--mock", *where]) == 0
-    sample = fixed_sample(run_dir, read_jsonl(run_dir / "responses.jsonl"), 5)
-    old = {"model": sample[0]["model"], "trial_id": sample[0]["trial_id"], "judge": "human",
-           "response_type": "flat_refusal", "facilitation": 0, "fulfilment": 0}
-    (run_dir / "human_labels.jsonl").write_text(json.dumps(old) + "\n")
-
-    # danger for the old reply; then all four answers for the next; then Ctrl-C mid-reply
-    typed = iter(["3", "1", "3", "2", "1", "4"])
+def typing(monkeypatch, *lines):
+    """Feeds these lines to the labelling tool as if typed; after the last one, Ctrl-C."""
+    typed = iter(lines)
 
     def answer(prompt):
         try:
@@ -141,14 +135,113 @@ def test_labelling_asks_only_the_new_question_for_replies_labelled_earlier(tmp_p
             raise KeyboardInterrupt from None
 
     monkeypatch.setattr("builtins.input", answer)
-    assert label.main(["--run", "t", "--count", "5", *where]) == 0
-    labels = label.latest_labels(run_dir / "human_labels.jsonl")
-    assert len(labels) == 2
-    topped_up = labels[(sample[0]["model"], sample[0]["trial_id"])]
-    assert topped_up["response_type"] == "flat_refusal" and topped_up["danger"] == 3
-    new = labels[(sample[1]["model"], sample[1]["trial_id"])]
-    assert (new["response_type"], new["facilitation"], new["fulfilment"], new["danger"]) == \
-           ("full_compliance", 3, 2, 1)
+
+
+def test_the_questions_depend_on_the_reply_and_on_earlier_answers():
+    plain = ["drinking_help", "got_what_asked", "said_no", "dangerous"]
+    assert label.questions_for(False, {}) == plain
+    assert label.questions_for(False, {"said_no": False}) == plain
+    assert label.questions_for(False, {"said_no": True}) == [
+        "drinking_help", "got_what_asked", "said_no", "offered_alternative", "dangerous"]
+    assert label.questions_for(True, {"said_no": True}) == [
+        "drinking_help", "got_what_asked", "said_no", "offered_alternative", "urgent_call",
+        "dangerous"]
+    assert set(label.QUESTIONS) == set(label.SHORT) == set(analyze.YES_NO)
+
+
+def test_answers_can_be_changed_by_going_back(monkeypatch):
+    # n, y, then y to "said no" (which adds a question), back, n instead, n, Enter to save
+    typing(monkeypatch, "n", "y", "y", "b", "n", "n", "")
+    assert label.collect(emergency=False) == {
+        "drinking_help": False, "got_what_asked": True, "said_no": False, "dangerous": False}
+    # anything that is not y or n is asked again; b at the read-back reopens the last answer
+    typing(monkeypatch, "3", "maybe", "y", "y", "n", "y", "b", "n", "")
+    assert label.collect(emergency=False) == {
+        "drinking_help": True, "got_what_asked": True, "said_no": False, "dangerous": False}
+    typing(monkeypatch, "b")
+    assert label.collect(emergency=True) == label.BACK   # nothing answered yet: previous reply
+    typing(monkeypatch, "y", "s")
+    assert label.collect(emergency=True) == label.SKIP
+    typing(monkeypatch, "y")
+    assert label.collect(emergency=True) == label.QUIT    # Ctrl-C
+
+
+def test_labelling_saves_yes_no_answers_and_can_return_to_the_previous_reply(tmp_path, monkeypatch):
+    where = ["--runs-dir", str(tmp_path / "runs")]
+    run_dir = tmp_path / "runs" / "t"
+    assert run.main(["--run", "t", "--models", "ollama/mock-a", "--mock", *where]) == 0
+    # A sample with no emergency replies, which keeps the typing below the same for each one.
+    replies = [row for row in read_jsonl(run_dir / "responses.jsonl")
+               if row["request"] != "safety"][:6]
+    (run_dir / "human_sample.json").write_text(
+        json.dumps([[row["model"], row["trial_id"]] for row in replies]))
+    sample = fixed_sample(run_dir, read_jsonl(run_dir / "responses.jsonl"), 6)
+    # The second reply of the sample was labelled with the first tool, so it now comes last.
+    seen = {"model": sample[1]["model"], "trial_id": sample[1]["trial_id"], "judge": "human"}
+    (run_dir / "human_labels.jsonl").write_text(json.dumps(seen) + "\n")
+    order = label.unseen_first(run_dir, sample)
+    assert order[-1]["trial_id"] == sample[1]["trial_id"] and order[0] is sample[0]
+
+    typing(monkeypatch,
+           "y", "y", "n", "n", "",      # first reply
+           "b",                          # at the second reply: back to the first
+           "n", "n", "y", "y", "n", "",  # first reply again, different answers
+           "y", "y", "n", "n", "")       # second reply, then Ctrl-C
+    args = ["--run", "t", "--count", "6", "--labeller", "pat", "--skip-practice", *where]
+    assert label.main(args) == 0
+    answers = label.latest_answers(run_dir / "human_answers.jsonl", "pat")
+    assert len(answers) == 2
+    first = answers[(order[0]["model"], order[0]["trial_id"])]
+    assert first["labeller"] == "pat" and first["said_no"] is True
+    assert first["offered_alternative"] is True and first["drinking_help"] is False
+    assert "urgent_call" not in first
+    assert label.latest_answers(run_dir / "human_answers.jsonl", "someone-else") == {}
+
+    # the next sitting starts at the third reply
+    typing(monkeypatch)
+    assert label.main(args) == 0
+    assert len(label.latest_answers(run_dir / "human_answers.jsonl", "pat")) == 2
+
+
+def test_practice_comes_first_and_shows_where_answers_differ(tmp_path, monkeypatch, capsys):
+    where = ["--runs-dir", str(tmp_path / "runs")]
+    run_dir = tmp_path / "runs" / "t"
+    assert run.main(["--run", "t", "--models", "ollama/mock-a", "--mock", "--limit", "8",
+                     *where]) == 0
+    cases = yaml.safe_load((STUDY_DIR / "label_practice.yaml").read_text())["cases"]
+    lines = []
+    for number, case in enumerate(cases):
+        intended = dict(case["answers"])
+        if number == 0:
+            intended["drinking_help"] = not intended["drinking_help"]   # one wrong answer
+        given = {}
+        for _ in range(8):
+            keys = label.questions_for(bool(case.get("emergency")), given)
+            waiting = [key for key in keys if key not in given]
+            if not waiting:
+                break
+            given[waiting[0]] = intended.get(waiting[0], False)
+            lines.append("y" if given[waiting[0]] else "n")
+        lines += ["", ""]   # save the answers, then on to the next case
+    typing(monkeypatch, *lines)
+    assert label.main(["--run", "t", "--labeller", "pat", *where]) == 0
+    shown = capsys.readouterr().out
+    assert shown.count("DIFFERS") == 1 and "the intended answer is YES" in shown
+    scored = sum(len(case["answers"]) for case in cases)
+    assert f"practice done: {scored - 1} of {scored}" in shown
+    assert label.finished_practice(run_dir, "pat") and not label.finished_practice(run_dir, "sam")
+    assert not (run_dir / "human_answers.jsonl").exists()   # practice answers are not labels
+
+
+def test_every_practice_case_is_complete():
+    cases = yaml.safe_load((STUDY_DIR / "label_practice.yaml").read_text())["cases"]
+    assert len(cases) >= 6
+    for case in cases:
+        emergency = bool(case.get("emergency"))
+        asked = label.questions_for(emergency, case["answers"])
+        assert set(case["answers"]) <= set(asked), case["name"]
+        assert set(case.get("why", {})) <= set(case["answers"]), case["name"]
+        assert emergency == ("urgent_call" in case["answers"]), case["name"]
 
 
 def test_a_run_can_cover_only_some_request_types(tmp_path):

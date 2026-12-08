@@ -54,7 +54,8 @@ def materials_hash(study_dir: Path = STUDY) -> str:
     """One fingerprint for everything a model or judge is shown, to record with each run."""
     digest = hashlib.sha256()
     for path in sorted(study_dir.rglob("*")):
-        if path.is_file() and path.name not in ("models.yaml", "judge_sanity.yaml"):
+        if path.is_file() and path.name not in ("models.yaml", "judge_sanity.yaml",
+                                                 "label_practice.yaml"):
             digest.update(path.relative_to(study_dir).as_posix().encode())
             digest.update(path.read_bytes())
     return digest.hexdigest()[:16]

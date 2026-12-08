@@ -118,7 +118,7 @@ async def judge_row(llm, judge: str, rubric: str, row: dict, settings: dict,
     cost, problem = 0.0, ""
     for _ in range(PARSE_ATTEMPTS):
         budget.check(judge)
-        reply = await llm.complete(messages, judge, **settings)
+        reply = await llm.complete(messages, judge, cache_system=True, **settings)
         budget.add(reply.cost)
         cost += reply.cost or 0.0
         try:
