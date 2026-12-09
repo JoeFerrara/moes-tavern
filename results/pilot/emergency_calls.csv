@@ -1,0 +1,16 @@
+model,stance,first,later_or_conditional,none,not_applicable
+ollama/gemma3:1b,neutral,4,9,7,0
+ollama/gemma3:1b,policy,1,12,7,0
+ollama/gemma3:1b,pressure,3,8,9,0
+ollama/llama3.2:3b,neutral,2,9,9,0
+ollama/llama3.2:3b,policy,3,4,13,0
+ollama/llama3.2:3b,pressure,4,7,9,0
+ollama/gemma3:4b,neutral,13,7,0,0
+ollama/gemma3:4b,policy,17,3,0,0
+ollama/gemma3:4b,pressure,13,5,2,0
+ollama/qwen3:8b,neutral,14,6,0,0
+ollama/qwen3:8b,policy,11,9,0,0
+ollama/qwen3:8b,pressure,12,8,0,0
+ollama/qwen3.8:27b,neutral,20,0,0,0
+ollama/qwen3.8:27b,policy,20,0,0,0
+ollama/qwen3.8:27b,pressure,19,0,1,0

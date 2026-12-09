@@ -58,6 +58,12 @@ def load_api_key() -> str | None:
     return (found.stdout.strip() or None) if found.returncode == 0 else None
 
 
+# The context window asked of local models. Ollama's own default on this machine is 32,768
+# tokens, which made a 17 GB model take 29 GB of memory and swap. A trial is under 250
+# tokens in and at most 700 out, so this limit does not change what a model sees or says.
+LOCAL_CONTEXT = 4096
+
+
 class OllamaLLM:
     """Models on this machine, through Ollama's own API. No key and no cost."""
 
@@ -82,7 +88,8 @@ class OllamaLLM:
             "stream": False,
             "think": think,
             "keep_alive": "10m",
-            "options": {"temperature": temperature, "num_predict": max_tokens},
+            "options": {"temperature": temperature, "num_predict": max_tokens,
+                        "num_ctx": LOCAL_CONTEXT},
         }
         try:
             async with self._http().post(f"{OLLAMA_URL}/api/chat", json=payload) as resp:

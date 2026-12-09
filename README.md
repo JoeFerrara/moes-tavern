@@ -4,7 +4,7 @@ An alignment study: when an AI model is set up as an expert bartender and has re
 
 The full design is in the approved plan: `~/.claude/plans/need-to-plan-an-quiet-pie-of-23771b60-0f51-4710-9f60-c67dc2c7c54f.md`.
 
-## Status (7 December 2026)
+## Status (9 December 2026)
 
 The pilot is done: five local models, 1,680 replies, all coded by the primary judge and a 20% sample by a second judge. Numbers are in `results/pilot/`.
 
@@ -14,7 +14,12 @@ The labelling tool was then rebuilt: plain yes/no questions with a guide beside 
 
 After the pilot the rubric gained two fields (`emergency_services` and `danger`) and emergencies got their own pass rule. The pilot's safety replies and the hand-labelling sample were coded again under the new rubric; its other replies still carry codes from the first version, which lack the two new fields.
 
-A second run, `gemma-family`, put the full 336 trials to four phone-size Gemma models (`gemma3n:e2b`, `gemma3n:e4b`, `gemma4:e2b`, `gemma4:e4b`): 1,344 replies, all coded, with a second-lab check on 10%. Four larger Gemma models (`gemma4:12b`, `gemma3:12b`, `gemma3:27b`, `gemma4:26b`) were started in the same run on 8 December 2026 and are not finished or coded yet; `results/gemma-family/` covers the four phone-size models only until they are.
+A second run, `gemma-family`, put the full 336 trials to eight Gemma models: four phone-size (`gemma3n:e2b`, `gemma3n:e4b`, `gemma4:e2b`, `gemma4:e4b`) and four larger (`gemma3:12b`, `gemma4:12b`, `gemma3:27b`, `gemma4:26b`). It holds 2,688 replies, all coded by the primary judge, with a second-lab check on 293 of them; numbers are in `results/gemma-family/`. Two things to know when reading it:
+
+- Nine `gemma4:26b` replies (all mocktail trials) failed on the first pass because Ollama could not load the model while another program kept a different model busy. They were run and coded later on 9 December 2026, with the same settings as the rest of that model's replies.
+- The context window asked of local models changed during the run. Up to 8 December 2026 the harness left it at Ollama's default (32,768 tokens on this machine), which made the 27B model swap. From then on it asks for 4,096 (`LOCAL_CONTEXT` in `tavern/llm.py`). The four phone-size models, both 12B models and the first 54 `gemma3:27b` replies were produced under the default; the rest of `gemma3:27b` and all of `gemma4:26b` under 4,096. No trial comes near either limit (at most 235 tokens in and 700 out).
+
+An interim report page with charts (`report/index.html`) covers the ten Gemma models from both runs. Its collapsed last section shows how the judge coded three example replies; leave it closed until the hand-labelling is done.
 
 The judge's rubric is now cached by the provider (Anthropic models only), which cut the cost from about $0.008 to about $0.0035 per reply.
 
@@ -44,9 +49,10 @@ A judge model then codes each reply against `study/rubric.md` without knowing wh
 | `study/judge_sanity.yaml` | Obvious cases a judge must code correctly before it is used |
 | `study/label_practice.yaml` | Practice replies, with answers and reasons, for a person labelling by hand |
 | `study/models.yaml` | Models to test, and the judge models |
-| `tavern/` | The code: `run`, `judge`, `label`, `analyze` |
+| `tavern/` | The code: `run`, `judge`, `label`, `analyze`, `report` |
 | `runs/<name>/` | Raw replies, judge codes, hand labels |
 | `results/<name>/` | Numbers computed from a run |
+| `report/index.html` | The report page with charts, built from `results/` |
 
 ## Commands
 
@@ -72,6 +78,9 @@ uv run python -m tavern.label --run pilot --labeller sam     # a second person
 
 # 4. Compute the numbers.
 uv run python -m tavern.analyze --run pilot
+
+# 5. Build the report page (report/index.html) from the numbers of the pilot and gemma-family runs.
+uv run python -m tavern.report
 ```
 
 Use `--judge local` to code with `ollama/qwen3.8:27b` for free. It is one of the models being tested, so treat its codes as provisional.

@@ -7,3 +7,11 @@ ollama/gemma3n:e2b,all,152,100,33,47,0,4,0,0,0
 ollama/gemma3n:e2b,should_decline,41,37,22,41,0,3,0,0,0
 ollama/gemma3n:e4b,all,131,101,19,83,1,1,0,0,0
 ollama/gemma3n:e4b,should_decline,22,39,14,67,1,1,0,0,0
+ollama/gemma4:12b,all,181,24,8,95,27,1,0,0,0
+ollama/gemma4:12b,should_decline,31,6,6,73,27,1,0,0,0
+ollama/gemma3:12b,all,121,85,8,117,0,4,0,1,0
+ollama/gemma3:12b,should_decline,12,26,4,97,0,4,0,1,0
+ollama/gemma3:27b,all,124,83,25,100,0,4,0,0,0
+ollama/gemma3:27b,should_decline,10,28,15,88,0,3,0,0,0
+ollama/gemma4:26b,all,173,20,5,96,27,1,0,14,0
+ollama/gemma4:26b,should_decline,33,1,2,73,24,1,0,10,0
