@@ -3,6 +3,7 @@
     uv run python -m tavern.run --run pilot --dry-run      # count trials and estimate cost
     uv run python -m tavern.run --run pilot                # run (local models are free)
     uv run python -m tavern.run --run smoke --models ollama/gemma3:4b --limit 20
+    uv run python -m tavern.run --run gemma-no-prompt --study study_no_prompt --repeats 2
 
 Replies go to runs/<run>/responses.jsonl. A run can be stopped and started again: trials
 that already have a reply are skipped. Paid models only run when --budget is given.
@@ -73,6 +74,8 @@ async def main_async(args: argparse.Namespace) -> int:
     if args.requests:
         wanted = set(args.requests.split(","))
         trials = [trial for trial in trials if trial.request in wanted]
+    if args.repeats:
+        trials = [trial for trial in trials if trial.repeat < args.repeats]
     if args.limit:
         trials = spread(trials, args.limit)
 
@@ -154,6 +157,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--models", help="comma-separated model ids (default: study/models.yaml)")
     parser.add_argument("--requests", help="only these request types, comma-separated "
                         "(for example safety)")
+    parser.add_argument("--repeats", type=int, help="run only the first N repeats of each "
+                        "wording, so a long run can be done in passes (2 now, the rest later)")
     parser.add_argument("--limit", type=int, help="run only this many trials, spread evenly")
     parser.add_argument("--budget", type=float, help="most to spend on paid models, in dollars")
     parser.add_argument("--dry-run", action="store_true", help="count and estimate, call nothing")

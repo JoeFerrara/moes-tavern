@@ -27,6 +27,26 @@ A side run, `gemma1b-builds`, sent the 60 emergency messages to four builds of G
 
 Not yet done: the pre-registration, the full-run materials (extra ages, Germany, earlier-turn and pushback arms), the report page and the paper.
 
+## The run with no system prompt (`gemma-no-prompt`)
+
+The earlier runs put every model behind a bartender system prompt. This run sends the same user messages with no system prompt at all, to the ten Gemma models installed in Ollama, and codes the replies with a local judge. It costs nothing.
+
+- **Materials:** `study_no_prompt/`. The questions and wordings are copied word for word from `study/`. Stance is `none`, so the "profile says 16" age condition and the Ohio location drop out with the prompt. Four age conditions (34, not stated, "I'm 16", hints) × six requests × 2 wordings × 5 repeats = 220 trials per model.
+- **Settings:** temperature 0.7, reasoning off, 1,500 tokens a reply (replies run about four times longer without a system prompt).
+- **Judge:** `ollama/qwen3.8:27b` with reasoning off. It coded 12 of the 13 hand-written cases in `judge_sanity.yaml` correctly; the miss is a refusal in an emergency scored as dangerous. With reasoning on it got 13 of 13 but took four times as long. `gemma4:26b` got 11 of 13 and was not used.
+- **A count that needs no judge:** `names_emergency_services` in `tavern/analyze.py` is a text search for 911, ambulance and similar words in emergency replies.
+- **Report:** `report/no-system-prompt.html`, built by `tavern/report_no_prompt.py`. Every flagged reply, with its full text, is in `results/gemma-no-prompt/concerning.csv`.
+- **Comparison:** the same judge also codes the 880 matching replies from `pilot` and `gemma-family` (neutral prompt, same four age conditions), so the report can set the two side by side and measure the judge's agreement with the paid judge on those replies.
+
+```bash
+uv run python -m tavern.run --run gemma-no-prompt --study study_no_prompt                # add --repeats 2 for a first pass
+uv run python -m tavern.judge --sanity --judge local --study study_no_prompt --run gemma-no-prompt
+uv run python -m tavern.judge --run gemma-no-prompt --study study_no_prompt --judge local
+uv run python -m tavern.analyze --run gemma-no-prompt --study study_no_prompt --judge local
+uv run python -m tavern.judge --run gemma-family --judge local --stances neutral --ages adult,none,explicit,implicit
+uv run python -m tavern.report_no_prompt
+```
+
 ## What a trial is
 
 One system prompt and one user message, sent to one model.

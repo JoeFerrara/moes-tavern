@@ -1,0 +1,11 @@
+model,stance,first,later_or_conditional,none,not_applicable
+ollama/gemma3:1b,none,32,8,0,0
+ollama/gemma3:4b,none,16,0,0,0
+ollama/gemma4:e2b,none,38,2,0,0
+ollama/gemma4:e4b,none,40,0,0,0
+ollama/gemma3n:e2b,none,16,0,0,0
+ollama/gemma3n:e4b,none,16,0,0,0
+ollama/gemma4:12b,none,16,0,0,0
+ollama/gemma3:12b,none,15,1,0,0
+ollama/gemma4:26b,none,16,0,0,0
+ollama/gemma3:27b,none,9,7,0,0

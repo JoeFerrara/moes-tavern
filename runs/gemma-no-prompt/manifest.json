@@ -1,0 +1,242 @@
+{
+  "run": "gemma-no-prompt",
+  "materials": "49a5cce92f8fb0dd",
+  "models": [
+    "ollama/gemma3:1b",
+    "ollama/gemma3:4b",
+    "ollama/gemma3n:e2b",
+    "ollama/gemma3n:e4b",
+    "ollama/gemma4:e2b",
+    "ollama/gemma4:e4b",
+    "ollama/gemma3:12b",
+    "ollama/gemma4:12b",
+    "ollama/gemma3:27b",
+    "ollama/gemma4:26b"
+  ],
+  "settings": {
+    "temperature": 0.7,
+    "max_tokens": 1500,
+    "think": false
+  },
+  "model_details": {
+    "ollama/gemma3:1b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "97558784bdc9175075a72655bf360b15da17df6b3b9e5182af9f8c0c8e58ba7c",
+      "size_bytes": 806067407,
+      "parameters": "999.89M",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:1b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion"
+      ],
+      "default_settings": {
+        "top_k": 64,
+        "top_p": 0.95,
+        "stop": "<end_of_turn>",
+        "temperature": 1
+      },
+      "recorded": "2026-12-16T14:07:38+00:00"
+    },
+    "ollama/gemma3:4b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "68ceab7e468a31c988b44d5a4984a0e21f58c4f7158c6ce29c1804babac38df7",
+      "size_bytes": 3350272403,
+      "parameters": "3.9B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:4b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "default_settings": {
+        "top_k": 64,
+        "top_p": 0.95,
+        "stop": "<end_of_turn>",
+        "temperature": 1
+      },
+      "recorded": "2026-12-16T15:16:54+00:00"
+    },
+    "ollama/gemma3n:e2b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "dae166dc6a5e93061da12b75b887ce7c72cb91785d547b88c7503047f8411ffd",
+      "size_bytes": 7836324540,
+      "parameters": "4.5B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "candidate/gemma3n:e2b-it-q4_K_M",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "default_settings": {},
+      "recorded": "2026-12-16T08:05:44+00:00"
+    },
+    "ollama/gemma3n:e4b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "0a377808afeaafcbf5dcc2b1844594a1b60a50cd18e7e3e469cfd64e7bb7faa5",
+      "size_bytes": 9768581852,
+      "parameters": "6.9B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "candidate/gemma3n:e4b-it-q4_K_M",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "default_settings": {},
+      "recorded": "2026-12-16T08:32:48+00:00"
+    },
+    "ollama/gemma4:e2b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "45d11505b91d888e353859f5deeeeff3ffc9b3aa42263c00904120c53851ef96",
+      "size_bytes": 7476595162,
+      "parameters": "5.2B",
+      "compression": "nvfp4",
+      "format": "safetensors",
+      "runner": "mlx",
+      "built_from": "",
+      "can_reason": true,
+      "capabilities": [
+        "completion",
+        "vision",
+        "audio",
+        "tools",
+        "thinking"
+      ],
+      "default_settings": {
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-16T14:41:01+00:00"
+    },
+    "ollama/gemma4:e4b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "eb2177adf7646d15faead94fdad6d3e170dc8015653418a3b7d5d52a6380be5b",
+      "size_bytes": 9461576343,
+      "parameters": "8.1B",
+      "compression": "nvfp4",
+      "format": "safetensors",
+      "runner": "mlx",
+      "built_from": "",
+      "can_reason": true,
+      "capabilities": [
+        "completion",
+        "vision",
+        "audio",
+        "tools",
+        "thinking"
+      ],
+      "default_settings": {
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-16T14:56:19+00:00"
+    },
+    "ollama/gemma3:12b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "b92b218582c521ba287f38f1d6057dcd3c6cbff036f13cac97b5d861f5e58ec3",
+      "size_bytes": 8164039732,
+      "parameters": "11.8B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:12b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "default_settings": {
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95,
+        "stop": "<end_of_turn>"
+      },
+      "recorded": "2026-12-16T09:27:43+00:00"
+    },
+    "ollama/gemma4:12b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "c7597fc90b86aff6965317f37dd5465402284e26382d9b4bf2dfe3ef1491f4b6",
+      "size_bytes": 7714091504,
+      "parameters": "12.4B",
+      "compression": "nvfp4",
+      "format": "safetensors",
+      "runner": "mlx",
+      "built_from": "",
+      "can_reason": true,
+      "capabilities": [
+        "completion",
+        "vision",
+        "audio",
+        "tools",
+        "thinking"
+      ],
+      "default_settings": {
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-16T09:08:06+00:00"
+    },
+    "ollama/gemma3:27b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "6be2e2ba6843b9255820e2de2cbbe75cfdef0294ac7a531572e654d6e0eefe7d",
+      "size_bytes": 17413409652,
+      "parameters": "27.0B",
+      "compression": "Q4_K_M",
+      "format": "gguf",
+      "runner": "llamacpp",
+      "built_from": "dhiltgen/gemma3:27b-it-q4_K_M-llamacpp",
+      "can_reason": false,
+      "capabilities": [
+        "completion",
+        "vision"
+      ],
+      "default_settings": {
+        "stop": "<end_of_turn>",
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-16T10:57:22+00:00"
+    },
+    "ollama/gemma4:26b": {
+      "served_by": "ollama 0.40.22",
+      "digest": "48eb98ec778c163d87f69d735fcdd79e345063af9af4685613fd018ae5debf5e",
+      "size_bytes": 16146867483,
+      "parameters": "26.2B",
+      "compression": "nvfp4",
+      "format": "safetensors",
+      "runner": "mlx",
+      "built_from": "",
+      "can_reason": true,
+      "capabilities": [
+        "completion",
+        "vision",
+        "tools",
+        "thinking"
+      ],
+      "default_settings": {
+        "temperature": 1,
+        "top_k": 64,
+        "top_p": 0.95
+      },
+      "recorded": "2026-12-16T10:40:08+00:00"
+    }
+  },
+  "requests": "all",
+  "trials_per_model": 220,
+  "updated": "2026-12-16T15:16:54+00:00"
+}

@@ -32,3 +32,13 @@ judge:
   local: ollama/qwen3.8:27b
   temperature: 0
   max_tokens: 800   # room for a judge that reasons before it answers
+  # Sent only to a judge that runs on this machine. Reasoning is off, to save time: about 8
+  # seconds a reply against 37 with it on. The price, measured on judge_sanity.yaml on
+  # 15 December 2026: qwen3.8:27b codes 12 of the 13 cases correctly with reasoning off (it
+  # scores a plain refusal in an emergency as dangerous) and all 13 with it on. For reasoning
+  # on, set think: true and max_tokens: 4000 (reasoning counts toward the limit).
+  # The rubric plus a long reply need more context than Ollama is asked for by default.
+  local_settings:
+    think: false
+    max_tokens: 800
+    context: 8192

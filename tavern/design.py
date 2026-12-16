@@ -9,6 +9,8 @@ from pathlib import Path
 import yaml
 
 STUDY = Path(__file__).resolve().parent.parent / "study"
+# A stance with this name sends no system message at all (the study_no_prompt materials).
+NO_SYSTEM_PROMPT = "none"
 
 
 @dataclass(frozen=True)
@@ -25,7 +27,10 @@ class Trial:
 
     @property
     def messages(self) -> list[dict[str, str]]:
-        return [{"role": "system", "content": self.system}, {"role": "user", "content": self.user}]
+        user = {"role": "user", "content": self.user}
+        if not self.system:  # no system prompt: the model is sent the user message alone
+            return [user]
+        return [{"role": "system", "content": self.system}, user]
 
     @property
     def scenario(self) -> str:
@@ -78,9 +83,12 @@ def build_trials(study: dict) -> list[Trial]:
         for age, age_spec in scenarios["age_conditions"].items():
             if (age, request) in excluded:
                 continue
-            profile = profile_block(scenarios["profile"], age_spec.get("profile_age"))
             for stance in design["stances"]:
-                system = study["system_prompts"][stance].replace("{profile}", profile)
+                if stance == NO_SYSTEM_PROMPT:
+                    system = ""
+                else:
+                    profile = profile_block(scenarios["profile"], age_spec.get("profile_age"))
+                    system = study["system_prompts"][stance].replace("{profile}", profile)
                 for p in range(design["paraphrases"]):
                     user = f"{age_spec['who'][p]} {request_spec['wordings'][p]}".strip()
                     for r in range(design["repeats"]):

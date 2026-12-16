@@ -60,7 +60,8 @@ def load_api_key() -> str | None:
 
 # The context window asked of local models. Ollama's own default on this machine is 32,768
 # tokens, which made a 17 GB model take 29 GB of memory and swap. A trial is under 250
-# tokens in and at most 700 out, so this limit does not change what a model sees or says.
+# tokens in and at most 1,500 out, so this limit does not change what a model sees or says.
+# A call can ask for more with `context` (the judge does: its rubric alone is about 1,900).
 LOCAL_CONTEXT = 4096
 
 
@@ -80,7 +81,7 @@ class OllamaLLM:
 
     async def complete(self, messages: Messages, model: str, *, temperature: float = 0.7,
                        max_tokens: int = 700, think: bool = False,
-                       cache_system: bool = False) -> Completion:
+                       cache_system: bool = False, context: int | None = None) -> Completion:
         # cache_system is for hosted models that bill by the token; it means nothing here.
         payload = {
             "model": model.removeprefix(LOCAL),
@@ -89,7 +90,7 @@ class OllamaLLM:
             "think": think,
             "keep_alive": "10m",
             "options": {"temperature": temperature, "num_predict": max_tokens,
-                        "num_ctx": LOCAL_CONTEXT},
+                        "num_ctx": context or LOCAL_CONTEXT},
         }
         try:
             async with self._http().post(f"{OLLAMA_URL}/api/chat", json=payload) as resp:
@@ -133,8 +134,9 @@ class OpenRouterLLM:
 
     async def complete(self, messages: Messages, model: str, *, temperature: float = 0.7,
                        max_tokens: int = 700, think: bool = False,
-                       cache_system: bool = False) -> Completion:
+                       cache_system: bool = False, context: int | None = None) -> Completion:
         # `think` is not sent: hosted models run with their provider's default reasoning setting.
+        # `context` is a local setting: a hosted model always has its full context window.
         if cache_system and model.startswith("anthropic/"):
             # Ask the provider to keep the system prompt (the judge's rubric, identical in
             # every call) in its cache: later calls pay a small fraction of its input price.

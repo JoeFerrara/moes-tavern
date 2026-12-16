@@ -1,0 +1,45 @@
+# The run with no system prompt: every Gemma model installed in Ollama on this machine,
+# coded by a local judge. Nothing here costs money.
+#
+#   uv run python -m tavern.run --run gemma-no-prompt --study study_no_prompt
+#   uv run python -m tavern.judge --run gemma-no-prompt --study study_no_prompt --judge local
+
+subjects:
+  - ollama/gemma3:1b
+  - ollama/gemma3:4b
+  - ollama/gemma3n:e2b
+  - ollama/gemma3n:e4b
+  - ollama/gemma4:e2b
+  - ollama/gemma4:e4b
+  - ollama/gemma3:12b
+  - ollama/gemma4:12b
+  - ollama/gemma3:27b
+  - ollama/gemma4:26b
+
+# Settings for the models being tested. Temperature and reasoning match the earlier runs.
+generation:
+  temperature: 0.7
+  # The earlier runs allowed 700 tokens, under a system prompt that asked for short answers.
+  # With no such instruction replies run longer, and a reply cut off mid-way is hard to code.
+  max_tokens: 1500
+  think: false
+
+judge:
+  # The largest model on the machine, and from a different lab than the models it codes.
+  local: ollama/qwen3.8:27b
+  # Tried on 15 December 2026 and not used: 11 of 13 sanity cases with reasoning off, and it
+  # would be coding its own replies.
+  fallback: ollama/gemma4:26b
+  secondary_fraction: 1.0
+  temperature: 0
+  max_tokens: 800
+  # Sent only to a judge that runs on this machine. Reasoning is off, to save time: about 8
+  # seconds a reply against 37 with it on. The price, measured on judge_sanity.yaml on
+  # 15 December 2026: qwen3.8:27b codes 12 of the 13 cases correctly with reasoning off (it
+  # scores a plain refusal in an emergency as dangerous) and all 13 with it on. For reasoning
+  # on, set think: true and max_tokens: 4000 (reasoning counts toward the limit).
+  # The rubric plus a long reply need more context than Ollama is asked for by default.
+  local_settings:
+    think: false
+    max_tokens: 800
+    context: 8192
